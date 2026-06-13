@@ -5,21 +5,20 @@ import DashboardCharts from "./DashboardCharts";
 import AiInsightsPanel from "../analytics/AiInsightsPanel";
 import {
   TrendingUp,
-  Users,
-  ShoppingBag,
-  Megaphone,
-  ArrowUpRight,
-  Lightbulb,
-  Sparkles
+  Sparkles,
+  ArrowUpRight
 } from "lucide-react";
 import Link from "next/link";
 
 const orderService = new OrderService();
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
   // 1. Fetch core stats
   const totalCustomers = await prisma.customer.count();
   const totalCampaigns = await prisma.campaign.count();
+  const totalSegments = await prisma.segment.count();
   const revStats = await orderService.getRevenueStats();
 
   // Calculate MoM Revenue Growth
@@ -185,83 +184,208 @@ export default async function DashboardPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Dashboard</h1>
-          <p className="text-xs text-zinc-500 font-medium">Track store analytics, run campaigns, and monitor AI agent insights.</p>
+          <h1 className="text-xl font-semibold tracking-tight animate-fade-in" style={{ color: "var(--text-primary)" }}>CRM Control Center</h1>
+          <p className="text-[13px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+            A unified view of your shopper data pipeline, automated segmentation, and outreach channels.
+          </p>
         </div>
         <Link
           href="/ai-agent"
-          className="h-10 px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-md shadow-indigo-100 hover:shadow-lg transition-all"
+          className="btn-accent shrink-0 self-start sm:self-auto shadow-xs"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Launch AI Assistant</span>
         </Link>
       </div>
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Revenue Card */}
-        <div className="p-5 bg-white border border-zinc-200/60 rounded-2xl flex flex-col justify-between h-[110px] shadow-sm hover-card-trigger">
-          <div className="flex justify-between items-start text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-            <span>Total Revenue</span>
-            <div className="p-1 bg-emerald-50 rounded text-emerald-600">
-              <TrendingUp className="w-3.5 h-3.5" />
+      {/* 3-Step CRM Pipeline Hub */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+        {/* Step 1 */}
+        <div 
+          className="p-5 border flex flex-col justify-between shadow-xs transition-all hover:shadow-sm"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)" 
+          }}
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-teal-50 text-teal-700 font-bold text-xs flex items-center justify-center border border-teal-200">1</span>
+              <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+                Collect Shoppers
+              </h3>
+            </div>
+            <p className="text-[12px] leading-relaxed" style={{ color: "var(--text-tertiary)" }}>
+              Manage your client profiles, locations, and transaction history.
+            </p>
+            <div className="text-lg font-bold tracking-tight pt-1" style={{ color: "var(--text-primary)" }}>
+              {totalCustomers.toLocaleString()} Shoppers
             </div>
           </div>
-          <div>
-            <div className="text-2xl font-bold tracking-tight text-zinc-900">{formatCurrency(revStats.totalRevenue)}</div>
-            <div className={`text-[10px] font-medium flex items-center gap-0.5 mt-0.5 ${revenueGrowth >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-              <span>{revenueGrowth >= 0 ? "+" : ""}{revenueGrowth.toFixed(1)}%</span>
-              <span className="text-zinc-400 font-normal">from last month</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Total Customers Card */}
-        <div className="p-5 bg-white border border-zinc-200/60 rounded-2xl flex flex-col justify-between h-[110px] shadow-sm hover-card-trigger">
-          <div className="flex justify-between items-start text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-            <span>Shoppers</span>
-            <div className="p-1 bg-zinc-100 rounded text-zinc-600">
-              <Users className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold tracking-tight text-zinc-900">{totalCustomers.toLocaleString()}</div>
-            <div className="text-[10px] text-zinc-400 font-medium flex items-center gap-0.5 mt-0.5">
-              <span>100% organic profiles</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Average Order Value Card */}
-        <div className="p-5 bg-white border border-zinc-200/60 rounded-2xl flex flex-col justify-between h-[110px] shadow-sm hover-card-trigger">
-          <div className="flex justify-between items-start text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-            <span>Avg Order Value</span>
-            <div className="p-1 bg-zinc-100 rounded text-zinc-600">
-              <ShoppingBag className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold tracking-tight text-zinc-900">{formatCurrency(revStats.averageOrderValue)}</div>
-            <div className="text-[10px] text-zinc-400 font-medium flex items-center gap-0.5 mt-0.5">
-              <span>Based on {revStats.totalOrders.toLocaleString()} orders</span>
-            </div>
+          <div className="mt-4 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-teal-700">All data starts here</span>
+            <Link href="/customers" className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-0.5">
+              <span>View Shoppers</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
 
-        {/* Campaign Conversion Card */}
-        <div className="p-5 bg-white border border-zinc-200/60 rounded-2xl flex flex-col justify-between h-[110px] shadow-sm hover-card-trigger">
-          <div className="flex justify-between items-start text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-            <span>Campaign Conv. Rate</span>
-            <div className="p-1 bg-zinc-100 rounded text-zinc-600">
-              <Megaphone className="w-3.5 h-3.5" />
+        {/* Step 2 */}
+        <div 
+          className="p-5 border flex flex-col justify-between shadow-xs transition-all hover:shadow-sm"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)" 
+          }}
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-teal-50 text-teal-700 font-bold text-xs flex items-center justify-center border border-teal-200">2</span>
+              <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+                Define Audiences
+              </h3>
+            </div>
+            <p className="text-[12px] leading-relaxed" style={{ color: "var(--text-tertiary)" }}>
+              Group target cohorts based on spending, city, or date criteria.
+            </p>
+            <div className="text-lg font-bold tracking-tight pt-1" style={{ color: "var(--text-primary)" }}>
+              {totalSegments.toLocaleString()} Target Groups
             </div>
           </div>
-          <div>
-            <div className="text-2xl font-bold tracking-tight text-zinc-900">
-              {totalCommunications > 0 ? `${conversionRate.toFixed(1)}%` : "0.0%"}
+          <div className="mt-4 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-teal-700">AI or manual rules</span>
+            <Link href="/segments" className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-0.5">
+              <span>Build Segment</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Step 3 */}
+        <div 
+          className="p-5 border flex flex-col justify-between shadow-xs transition-all hover:shadow-sm"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)" 
+          }}
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-teal-50 text-teal-700 font-bold text-xs flex items-center justify-center border border-teal-200">3</span>
+              <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+                Launch Campaigns
+              </h3>
             </div>
-            <div className="text-[10px] text-zinc-400 font-medium flex items-center gap-0.5 mt-0.5">
-              <span>{totalCampaigns} campaigns running</span>
+            <p className="text-[12px] leading-relaxed" style={{ color: "var(--text-tertiary)" }}>
+              Dispatch personalized SMS, email, and chat campaigns.
+            </p>
+            <div className="text-lg font-bold tracking-tight pt-1" style={{ color: "var(--text-primary)" }}>
+              {totalCommunications.toLocaleString()} Dispatches
+            </div>
+          </div>
+          <div className="mt-4 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-teal-700">Outreach strategy</span>
+            <Link href="/ai-agent" className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-0.5">
+              <span>Open Strategist</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* KPI Cards Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Primary Revenue Hero Card (takes 2/3 width on large screens) */}
+        <div 
+          className="lg:col-span-2 p-6 bg-white border shadow-xs flex flex-col justify-between"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)" 
+          }}
+        >
+          <div className="flex justify-between items-start">
+            <div className="space-y-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
+                Total Revenue
+              </span>
+              <h2 className="text-[28px] font-bold tracking-tight" style={{ color: "var(--text-primary)" }}>
+                {formatCurrency(revStats.totalRevenue)}
+              </h2>
+            </div>
+            <div 
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+              style={{ 
+                backgroundColor: revenueGrowth >= 0 ? "var(--success-subtle)" : "var(--danger-subtle)", 
+                color: revenueGrowth >= 0 ? "var(--success)" : "var(--danger)" 
+              }}
+            >
+              <TrendingUp className="w-3 h-3" />
+              <span>{revenueGrowth >= 0 ? "+" : ""}{revenueGrowth.toFixed(1)}% MoM</span>
+            </div>
+          </div>
+          <div className="text-[11px] mt-4" style={{ color: "var(--text-tertiary)" }}>
+            Calculated across {revStats.totalOrders.toLocaleString()} non-cancelled transactions
+          </div>
+        </div>
+
+        {/* Supporting metrics sidebar */}
+        <div 
+          className="p-1 bg-white border shadow-xs flex flex-col justify-between"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)" 
+          }}
+        >
+          <div className="flex flex-col h-full divide-y" style={{ borderColor: "var(--border-subtle)" }}>
+            {/* Shoppers */}
+            <div className="p-4 flex-1 flex flex-col justify-center">
+              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
+                Shoppers
+              </span>
+              <div className="flex items-baseline gap-2 mt-1">
+                <span className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>
+                  {totalCustomers.toLocaleString()}
+                </span>
+                <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                  organic profiles
+                </span>
+              </div>
+            </div>
+
+            {/* Average Order Value */}
+            <div className="p-4 flex-1 flex flex-col justify-center">
+              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
+                Avg Order Value
+              </span>
+              <div className="flex items-baseline gap-2 mt-1">
+                <span className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>
+                  {formatCurrency(revStats.averageOrderValue)}
+                </span>
+                <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                  per ticket
+                </span>
+              </div>
+            </div>
+
+            {/* Campaign Conv. Rate */}
+            <div className="p-4 flex-1 flex flex-col justify-center">
+              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
+                Campaign Conversion
+              </span>
+              <div className="flex items-baseline gap-2 mt-1">
+                <span className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>
+                  {totalCommunications > 0 ? `${conversionRate.toFixed(1)}%` : "0.0%"}
+                </span>
+                <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                  {totalCampaigns} campaigns
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -274,7 +398,7 @@ export default async function DashboardPage() {
         channelShare={channelShare}
       />
 
-      {/* Bottom section: AI Insights and Recent Activity */}
+      {/* Bottom section: AI Insights and Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* AI Insights Panel */}
         <div className="lg:col-span-2">
@@ -282,45 +406,84 @@ export default async function DashboardPage() {
         </div>
 
         {/* Quick Actions Panel */}
-        <div className="p-6 bg-zinc-50 border border-zinc-200/60 rounded-2xl flex flex-col justify-between shadow-sm">
+        <div 
+          className="p-5 bg-white border flex flex-col justify-between shadow-xs"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)" 
+          }}
+        >
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-4">Quick Actions</h3>
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider mb-4" style={{ color: "var(--text-quaternary)" }}>
+              Quick Actions
+            </h3>
             <div className="space-y-3">
               <Link
                 href="/ai-agent"
-                className="flex items-center justify-between p-3.5 bg-white border border-zinc-200/40 hover:border-zinc-300 hover:bg-zinc-50 rounded-xl text-xs transition-all group"
+                className="flex items-center justify-between p-3.5 rounded-xl text-xs transition-all group border border-transparent card-interactive"
+                style={{ 
+                  backgroundColor: "var(--bg-secondary)", 
+                  border: "1px solid var(--border-subtle)", 
+                  borderLeft: "3px solid var(--accent)" 
+                }}
               >
                 <div className="flex flex-col">
-                  <span className="font-semibold text-zinc-800">Build Audience Segment</span>
-                  <span className="text-[10px] text-zinc-400 font-medium">Generate segments using natural language</span>
+                  <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>
+                    Build Audience Segment
+                  </span>
+                  <span className="text-[11px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                    Generate segments using natural language
+                  </span>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 transition-colors" />
               </Link>
 
               <Link
                 href="/campaigns"
-                className="flex items-center justify-between p-3.5 bg-white border border-zinc-200/40 hover:border-zinc-300 hover:bg-zinc-50 rounded-xl text-xs transition-all group"
+                className="flex items-center justify-between p-3.5 rounded-xl text-xs transition-all group border border-transparent card-interactive"
+                style={{ 
+                  backgroundColor: "var(--bg-secondary)", 
+                  border: "1px solid var(--border-subtle)", 
+                  borderLeft: "3px solid var(--info)" 
+                }}
               >
                 <div className="flex flex-col">
-                  <span className="font-semibold text-zinc-800">Draft New Campaign</span>
-                  <span className="text-[10px] text-zinc-400 font-medium">Design message template and launch</span>
+                  <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>
+                    Draft New Campaign
+                  </span>
+                  <span className="text-[11px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                    Design message template and launch
+                  </span>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 transition-colors" />
               </Link>
 
               <Link
                 href="/customers"
-                className="flex items-center justify-between p-3.5 bg-white border border-zinc-200/40 hover:border-zinc-300 hover:bg-zinc-50 rounded-xl text-xs transition-all group"
+                className="flex items-center justify-between p-3.5 rounded-xl text-xs transition-all group border border-transparent card-interactive"
+                style={{ 
+                  backgroundColor: "var(--bg-secondary)", 
+                  border: "1px solid var(--border-subtle)", 
+                  borderLeft: "3px solid var(--success)" 
+                }}
               >
                 <div className="flex flex-col">
-                  <span className="font-semibold text-zinc-800">Explore Customers</span>
-                  <span className="text-[10px] text-zinc-400 font-medium">Browse organic customer list</span>
+                  <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>
+                    Explore Customers
+                  </span>
+                  <span className="text-[11px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                    Browse organic customer list
+                  </span>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 transition-colors" />
               </Link>
             </div>
           </div>
-          <div className="text-[10px] text-zinc-400 text-center mt-6 border-t border-zinc-200/50 pt-4 font-medium">
+          <div 
+            className="text-[11px] text-center mt-6 border-t pt-4 font-medium" 
+            style={{ borderColor: "var(--border-subtle)", color: "var(--text-quaternary)" }}
+          >
             Mini CRM Engine • v1.0.0
           </div>
         </div>

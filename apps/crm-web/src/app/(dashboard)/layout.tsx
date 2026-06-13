@@ -16,13 +16,20 @@ import {
   Sparkles
 } from "lucide-react";
 
-const NAVIGATION_ITEMS = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Customers", href: "/customers", icon: Users },
+interface NavItem {
+  name: string;
+  href: string;
+  icon: React.ComponentType<any>;
+  accent?: boolean;
+}
+
+const NAVIGATION_ITEMS: NavItem[] = [
+  { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Shoppers", href: "/customers", icon: Users },
   { name: "Orders", href: "/orders", icon: ShoppingBag },
-  { name: "Segments", href: "/segments", icon: Layers },
+  { name: "Audiences", href: "/segments", icon: Layers },
   { name: "Campaigns", href: "/campaigns", icon: Megaphone },
-  { name: "AI Campaign Agent", href: "/ai-agent", icon: Bot, highlight: true },
+  { name: "AI Strategist", href: "/ai-agent", icon: Bot, accent: true },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
@@ -35,67 +42,98 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   return (
-    <div className="flex h-screen w-full bg-zinc-50/40 text-zinc-900 font-sans">
-      {/* Sidebar */}
-      <aside className="w-[240px] border-r border-zinc-200/60 bg-white flex flex-col justify-between flex-shrink-0">
-        <div className="flex flex-col flex-1 py-5">
-          {/* Logo / Brand Header */}
-          <div className="px-5 mb-6 flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-xs shadow-sm shadow-indigo-200">
-              M
-            </div>
-            <span className="font-bold text-xs tracking-wider text-zinc-900 uppercase">Mini CRM</span>
+    <div className="flex flex-col min-h-screen w-full" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
+      {/* Top Header Navigation */}
+      <header 
+        className="w-full flex-shrink-0 bg-white border-b border-[var(--border-default)]"
+      >
+        <div className="w-full px-6 md:px-10 lg:px-12 h-16 flex items-center justify-between">
+          {/* Logo & Brand */}
+          <div className="flex items-center gap-6">
+            <Link href="/dashboard" className="hover:opacity-90">
+              <span className="font-bold text-[14px] tracking-tight" style={{ color: 'var(--text-primary)' }}>Mini CRM</span>
+            </Link>
+
+            {/* Divider */}
+            <div className="h-4 w-px bg-[var(--border-default)] hidden md:block" />
+
+            {/* Centered Navigation */}
+            <nav className="hidden md:flex items-center gap-1">
+              {NAVIGATION_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(item.href));
+                const isAccent = !!item.accent;
+                
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className={`nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                      isActive
+                        ? "nav-active"
+                        : isAccent
+                        ? "text-teal-700 hover:bg-teal-50"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]"
+                    }`}
+                    style={isActive ? undefined : { color: isAccent ? 'var(--accent)' : 'var(--text-secondary)' }}
+                  >
+                    <Icon className="w-[14px] h-[14px] shrink-0" style={isActive ? { color: 'var(--text-primary)' } : !isAccent ? { color: 'var(--text-quaternary)' } : { color: 'var(--accent)' }} />
+                    <span>{item.name}</span>
+                    {isAccent && (
+                      <Sparkles className="w-3 h-3 text-teal-500 animate-pulse-subtle shrink-0" />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="flex-1 px-3 space-y-[2px]">
-            {NAVIGATION_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(item.href));
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`flex items-center gap-3 px-3 py-2.5 text-xs font-medium rounded-md transition-all ${
-                    isActive
-                      ? "text-zinc-900 bg-zinc-100 font-semibold border-l-2 border-zinc-900 rounded-l-none pl-[10px]"
-                      : item.highlight
-                      ? "text-indigo-600 bg-indigo-50/60 hover:bg-indigo-50 border border-indigo-100/50"
-                      : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100/50"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-zinc-900" : item.highlight ? "text-indigo-500" : "text-zinc-400"}`} />
-                  <span className="flex-1">{item.name}</span>
-                  {item.highlight && (
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-500 animate-pulse shrink-0" />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Footer User Profile */}
-        <div className="p-4 border-t border-zinc-100 flex items-center justify-between bg-zinc-50/40">
+          {/* Right Area: Profile & Workspace Info */}
           <div className="flex items-center gap-3">
+            <div className="flex flex-col text-right hidden sm:flex">
+              <span className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>Workspace</span>
+              <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-quaternary)' }}>Pro Plan</span>
+            </div>
+            <div className="w-px h-6 bg-[var(--border-subtle)] hidden sm:block" />
             <UserButton
               appearance={{
                 elements: {
-                  avatarBox: "w-8 h-8 rounded-full border border-zinc-200",
+                  avatarBox: "w-7 h-7 rounded-full",
                 },
               }}
             />
-            <div className="flex flex-col">
-              <span className="text-xs font-semibold text-zinc-800">Workspace</span>
-              <span className="text-[10px] text-zinc-400 font-medium">Pro Plan</span>
-            </div>
           </div>
         </div>
-      </aside>
+        
+        {/* Mobile Navigation (Sub-strip) */}
+        <div className="md:hidden w-full overflow-x-auto border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 flex gap-1 scrollbar-none">
+          {NAVIGATION_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(item.href));
+            const isAccent = !!item.accent;
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex-shrink-0 flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold rounded-md whitespace-nowrap ${
+                  isActive
+                    ? "nav-active animate-fade-in"
+                    : isAccent
+                    ? "text-teal-700 bg-teal-50/50"
+                    : "text-[var(--text-secondary)]"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{item.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </header>
 
-      {/* Main Panel */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-zinc-50/10">
-        <div className="w-full max-w-7xl mx-auto p-6 md:p-8">
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col min-w-0 w-full">
+        <div className="w-full px-6 py-6 md:px-10 md:py-8 lg:px-12">
           {children}
         </div>
       </main>

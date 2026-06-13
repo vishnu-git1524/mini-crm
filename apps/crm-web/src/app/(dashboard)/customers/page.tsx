@@ -4,6 +4,8 @@ import CustomersTable from "./CustomersTable";
 
 const customerService = new CustomerService();
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Customers | Mini CRM",
   description: "Browse, filter, and search store customers and shopper cohorts.",
@@ -17,9 +19,11 @@ export default async function CustomersPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-[#0A0A0A]">Customers</h1>
-        <p className="text-sm text-[#4B5563]">
-          Analyze and filter shopper demographic categories, lifetime values, and signup dates.
+        <h1 className="text-xl font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>
+          Shoppers Directory
+        </h1>
+        <p className="text-[13px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+          Review, search, and import your client profiles. All CRM shopper data starts here.
         </p>
       </div>
 

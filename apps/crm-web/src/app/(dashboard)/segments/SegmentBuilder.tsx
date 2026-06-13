@@ -10,11 +10,11 @@ import {
   Users,
   Eye,
   Loader2,
-  HelpCircle,
   AlertCircle
 } from "lucide-react";
 
 interface Rule {
+  id: string;
   field: string;
   operator: string;
   value: string;
@@ -60,11 +60,21 @@ export default function SegmentBuilder() {
   const [segmentName, setSegmentName] = useState("");
   const [segmentDesc, setSegmentDesc] = useState("");
   const [rules, setRules] = useState<Rule[]>([
-    { field: "totalSpend", operator: "greater_than", value: "1000" }
+    { id: "init-rule", field: "totalSpend", operator: "greater_than", value: "1000" }
   ]);
   const [aiPrompt, setAiPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
+
+  // Debounce rules for reach preview query to prevent input lag/db locking
+  const [debouncedRules, setDebouncedRules] = useState<Rule[]>(rules);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedRules(rules);
+    }, 400);
+    return () => clearTimeout(handler);
+  }, [rules]);
 
   // Get segments list
   const { data: segments = [], isLoading: loadingSegments } = useQuery<Segment[]>({
@@ -78,17 +88,23 @@ export default function SegmentBuilder() {
 
   // Fetch estimated reach preview dynamically based on rules in editor
   const { data: reachData, isLoading: loadingReach } = useQuery({
-    queryKey: ["reach", rules],
+    queryKey: ["reach", debouncedRules],
     queryFn: async () => {
       const res = await fetch("/api/segments/reach", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rules })
+        body: JSON.stringify({ 
+          rules: debouncedRules.map(r => ({
+            field: r.field,
+            operator: r.operator,
+            value: r.value
+          })) 
+        })
       });
       if (!res.ok) throw new Error("Failed to calculate reach");
       return res.json();
     },
-    enabled: rules.length > 0
+    enabled: debouncedRules.length > 0
   });
 
   // Mutate create segment
@@ -100,7 +116,11 @@ export default function SegmentBuilder() {
         body: JSON.stringify({
           name: segmentName,
           description: segmentDesc,
-          rules
+          rules: rules.map(r => ({
+            field: r.field,
+            operator: r.operator,
+            value: r.value
+          }))
         })
       });
       if (!res.ok) {
@@ -114,7 +134,7 @@ export default function SegmentBuilder() {
       // Reset form
       setSegmentName("");
       setSegmentDesc("");
-      setRules([{ field: "totalSpend", operator: "greater_than", value: "1000" }]);
+      setRules([{ id: "init-rule", field: "totalSpend", operator: "greater_than", value: "1000" }]);
     }
   });
 
@@ -152,7 +172,13 @@ export default function SegmentBuilder() {
       if (data.filters && data.filters.length > 0) {
         setSegmentName(data.segmentName || "AI Generated Segment");
         setSegmentDesc(data.description || "");
-        setRules(data.filters);
+        const formattedFilters = data.filters.map((f: any) => ({
+          id: Math.random().toString(),
+          field: f.field,
+          operator: f.operator,
+          value: f.value
+        }));
+        setRules(formattedFilters);
         setAiPrompt("");
       } else {
         throw new Error("No filters were generated. Please refine your query.");
@@ -166,7 +192,7 @@ export default function SegmentBuilder() {
 
   // Rule Handlers
   const addRule = () => {
-    setRules([...rules, { field: "totalSpend", operator: "greater_than", value: "0" }]);
+    setRules([...rules, { id: Math.random().toString(), field: "totalSpend", operator: "greater_than", value: "0" }]);
   };
 
   const updateRule = (index: number, key: keyof Rule, val: string) => {
@@ -184,19 +210,31 @@ export default function SegmentBuilder() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Left Column: List of saved segments */}
       <div className="lg:col-span-1 space-y-4">
-        <div className="p-5 bg-white border border-zinc-200/60 rounded-2xl shadow-sm space-y-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+        <div 
+          className="p-5 shadow-xs space-y-4"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)",
+            border: "1px solid var(--border-default)" 
+          }}
+        >
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
             Saved Audiences ({segments.length})
           </h2>
 
           {loadingSegments ? (
             <div className="space-y-2.5">
               {Array.from({ length: 3 }).map((_, idx) => (
-                <div key={idx} className="h-16 bg-zinc-50 border border-zinc-100 rounded-xl animate-pulse" />
+                <div 
+                  key={idx} 
+                  className="h-16 border rounded-xl animate-pulse" 
+                  style={{ backgroundColor: "var(--bg-secondary)", borderColor: "var(--border-subtle)" }}
+                />
               ))}
             </div>
           ) : segments.length === 0 ? (
-            <div className="text-center py-8 text-xs text-zinc-400 font-medium">
+            <div className="text-center py-8 text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>
               No segments created yet.
             </div>
           ) : (
@@ -204,18 +242,22 @@ export default function SegmentBuilder() {
               {segments.map((segment) => (
                 <div
                   key={segment.id}
-                  className="p-3.5 bg-zinc-50 border border-zinc-200/40 rounded-xl text-xs space-y-2 flex justify-between items-start group hover:border-zinc-300 transition-all"
+                  className="p-3.5 rounded-xl text-xs space-y-2 flex justify-between items-start group border card-interactive"
+                  style={{ 
+                    backgroundColor: "var(--bg-secondary)", 
+                    borderColor: "var(--border-subtle)" 
+                  }}
                 >
                   <div className="space-y-1 min-w-0 flex-1 pr-2">
-                    <div className="font-bold text-zinc-800 truncate">
+                    <div className="font-semibold truncate" style={{ color: "var(--text-primary)" }}>
                       {segment.name}
                     </div>
                     {segment.description && (
-                      <p className="text-[10px] text-zinc-500 font-medium truncate">
+                      <p className="text-[11px] font-medium truncate" style={{ color: "var(--text-tertiary)" }}>
                         {segment.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-1.5 text-[10px] text-zinc-400 font-semibold">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: "var(--text-quaternary)" }}>
                       <Users className="w-3.5 h-3.5" />
                       <span>{segment.reach.toLocaleString()} Shoppers</span>
                     </div>
@@ -223,14 +265,15 @@ export default function SegmentBuilder() {
                   <div className="flex items-center gap-1 shrink-0">
                     <Link
                       href={`/segments/${segment.id}`}
-                      className="p-1.5 hover:bg-zinc-200/50 rounded-lg text-zinc-500 hover:text-zinc-900 transition-colors"
+                      className="p-1.5 rounded-lg transition-colors"
+                      style={{ color: "var(--text-tertiary)" }}
                       title="View Shoppers List"
                     >
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="w-3.5 h-3.5 hover:text-[var(--text-primary)]" />
                     </Link>
                     <button
                       onClick={() => deleteMutation.mutate(segment.id)}
-                      className="p-1.5 hover:bg-red-50 rounded-lg text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                      className="p-1.5 hover:bg-red-50 rounded-lg text-red-500 opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                       title="Delete Segment"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -246,17 +289,29 @@ export default function SegmentBuilder() {
       {/* Right Column: AI & Visual Segment Builder */}
       <div className="lg:col-span-2 space-y-6">
         {/* AI Segment Generator Card */}
-        <div className="p-6 bg-white border border-zinc-200/60 rounded-2xl shadow-sm space-y-4">
+        <div 
+          className="p-5 shadow-xs space-y-4"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)",
+            border: "1px solid var(--border-default)",
+            borderLeft: "3.5px solid var(--accent)"
+          }}
+        >
           <div className="flex items-center gap-2">
-            <div className="p-1 bg-amber-50 rounded text-amber-500">
-              <Sparkles className="w-4 h-4" />
+            <div 
+              className="p-1.5 rounded-md flex items-center justify-center"
+              style={{ backgroundColor: "var(--accent-subtle)", color: "var(--accent)" }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
             </div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-primary)" }}>
               AI Segment Builder
             </h3>
           </div>
-          <div className="space-y-3.5 text-xs">
-            <p className="text-zinc-500 font-medium leading-relaxed">
+          <div className="space-y-3 text-xs">
+            <p className="font-medium leading-relaxed" style={{ color: "var(--text-tertiary)" }}>
               Describe the audience in natural language. Gemini will compile it into structured rules.
             </p>
             <div className="flex gap-2">
@@ -269,12 +324,12 @@ export default function SegmentBuilder() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleAiGenerate();
                 }}
-                className="flex-1 h-10 px-4 bg-zinc-50 border border-zinc-200/60 placeholder-zinc-400 rounded-xl focus:outline-none focus:bg-white text-xs"
+                className="input"
               />
               <button
                 onClick={handleAiGenerate}
                 disabled={isGenerating || !aiPrompt.trim()}
-                className="h-10 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 rounded-xl font-semibold inline-flex items-center gap-1.5 transition-all shadow-md shadow-indigo-100 cursor-pointer shrink-0"
+                className="btn-accent h-10 shadow-sm shadow-indigo-100/50 shrink-0"
               >
                 {isGenerating ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -286,8 +341,16 @@ export default function SegmentBuilder() {
             </div>
 
             {aiError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 flex items-center gap-2 text-[11px] font-medium">
-                <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+              <div 
+                className="p-3 border flex items-center gap-2 text-[11px] font-medium"
+                style={{
+                  backgroundColor: "var(--danger-subtle)",
+                  color: "var(--danger)",
+                  borderColor: "var(--danger-subtle)",
+                  borderRadius: "var(--radius-md)"
+                }}
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{aiError}</span>
               </div>
             )}
@@ -295,14 +358,22 @@ export default function SegmentBuilder() {
         </div>
 
         {/* Visual Rules Editor Card */}
-        <div className="p-6 bg-white border border-zinc-200/60 rounded-2xl shadow-sm space-y-5">
+        <div 
+          className="p-5 shadow-xs space-y-5"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            borderColor: "var(--border-default)", 
+            borderRadius: "var(--radius-lg)",
+            border: "1px solid var(--border-default)"
+          }}
+        >
           <div className="flex justify-between items-center">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-primary)" }}>
               Audience Filters Editor
             </h3>
             <button
               onClick={addRule}
-              className="h-8 px-3 border border-zinc-200 hover:bg-zinc-50 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              className="btn-secondary h-8 px-3 text-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Filter</span>
@@ -310,105 +381,130 @@ export default function SegmentBuilder() {
           </div>
 
           {/* Rules List */}
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {rules.map((rule, idx) => (
-              <div key={idx} className="flex flex-col sm:flex-row items-center gap-2 text-xs">
-                {/* Field */}
-                <select
-                  value={rule.field}
-                  onChange={(e) => updateRule(idx, "field", e.target.value)}
-                  className="w-full sm:w-48 h-10 px-3 border border-zinc-200/80 bg-zinc-50/50 hover:bg-zinc-55 rounded-xl text-xs font-bold text-zinc-650 focus:outline-none cursor-pointer"
+              <React.Fragment key={rule.id}>
+                <div 
+                  className="flex flex-col sm:flex-row items-center gap-3 text-xs w-full p-4 rounded-xl border" 
+                  style={{ 
+                    backgroundColor: "var(--bg-secondary)",
+                    borderColor: "var(--border-subtle)" 
+                  }}
                 >
-                  {AVAILABLE_FIELDS.map((f) => (
-                    <option key={f.value} value={f.value}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
+                  {/* Sentence Prefix */}
+                  <span className="font-bold text-[11px] uppercase tracking-wider min-w-[48px]" style={{ color: "var(--text-tertiary)" }}>
+                    {idx === 0 ? "Where" : "And"}
+                  </span>
+                  
+                  {/* Field Select */}
+                  <div className="flex-1 min-w-[150px] w-full">
+                    <select
+                      value={rule.field}
+                      onChange={(e) => updateRule(idx, "field", e.target.value)}
+                      className="input text-xs font-semibold cursor-pointer"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      {AVAILABLE_FIELDS.map((f) => (
+                        <option key={f.value} value={f.value}>
+                          {f.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                {/* Operator */}
-                <select
-                  value={rule.operator}
-                  onChange={(e) => updateRule(idx, "operator", e.target.value)}
-                  className="w-full sm:w-40 h-10 px-3 border border-zinc-200/80 bg-zinc-50/50 hover:bg-zinc-55 rounded-xl text-xs font-bold text-zinc-650 focus:outline-none cursor-pointer"
-                >
-                  {AVAILABLE_OPERATORS.map((op) => (
-                    <option key={op.value} value={op.value}>
-                      {op.label}
-                    </option>
-                  ))}
-                </select>
+                  {/* Link Text */}
+                  <span className="font-medium text-[11px]" style={{ color: "var(--text-quaternary)" }}>
+                    is set to
+                  </span>
 
-                {/* Value */}
-                <input
-                  type="text"
-                  placeholder="Comparison value"
-                  value={rule.value}
-                  onChange={(e) => updateRule(idx, "value", e.target.value)}
-                  className="w-full sm:flex-1 h-10 px-3.5 bg-white border border-zinc-200/80 rounded-xl focus:outline-none focus:ring-1 focus:ring-zinc-900"
-                />
+                  {/* Operator Select */}
+                  <div className="flex-1 min-w-[140px] w-full">
+                    <select
+                      value={rule.operator}
+                      onChange={(e) => updateRule(idx, "operator", e.target.value)}
+                      className="input text-xs font-semibold cursor-pointer"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      {AVAILABLE_OPERATORS.map((op) => (
+                        <option key={op.value} value={op.value}>
+                          {op.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                {/* Remove rule */}
-                <button
-                  onClick={() => removeRule(idx)}
-                  disabled={rules.length === 1}
-                  className="p-2.5 border border-zinc-200 text-zinc-400 hover:text-red-500 rounded-xl hover:bg-red-50/20 disabled:opacity-30 transition-colors shrink-0 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+                  {/* Value Input */}
+                  <div className="flex-[2] min-w-[160px] w-full">
+                    <input
+                      type="text"
+                      placeholder="e.g. 1000 or Chennai"
+                      value={rule.value}
+                      onChange={(e) => updateRule(idx, "value", e.target.value)}
+                      className="input font-semibold"
+                    />
+                  </div>
+
+                  {/* Remove rule */}
+                  <button
+                    onClick={() => removeRule(idx)}
+                    disabled={rules.length === 1}
+                    className="btn-ghost p-2.5 h-10 border text-zinc-400 hover:text-red-500 rounded-xl hover:bg-red-50/20 disabled:opacity-30 transition-colors shrink-0 cursor-pointer"
+                    style={{ borderColor: "var(--border-default)" }}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </React.Fragment>
             ))}
           </div>
 
-          {/* Live Reach Preview Box */}
-          <div className="p-4 bg-zinc-50 border border-zinc-200/40 rounded-2xl flex items-center justify-between text-xs text-zinc-500 font-medium">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-zinc-450" />
-              <span>Estimated Audience Size:</span>
-            </div>
-            <div className="font-bold text-zinc-800">
-              {loadingReach ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : reachData ? (
-                `${reachData.reach.toLocaleString()} Shoppers`
-              ) : (
-                "0 Shoppers"
-              )}
-            </div>
-          </div>
-
-          <hr className="border-zinc-200/50" />
+          <hr style={{ borderColor: "var(--border-subtle)" }} />
 
           {/* Save segment metadata input forms */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="space-y-1.5">
-              <label className="font-bold text-zinc-805">Segment Name</label>
+              <label className="font-semibold text-xs" style={{ color: "var(--text-secondary)" }}>Segment Name</label>
               <input
                 type="text"
                 placeholder="e.g. Dormant Premium Customers"
                 value={segmentName}
                 onChange={(e) => setSegmentName(e.target.value)}
-                className="w-full h-10 px-3 bg-white border border-zinc-200/80 rounded-xl focus:outline-none"
+                className="input h-10"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="font-bold text-zinc-805">Description (Optional)</label>
+              <label className="font-semibold text-xs" style={{ color: "var(--text-secondary)" }}>Description (Optional)</label>
               <input
                 type="text"
                 placeholder="e.g. Spent > ₹5000 and inactive > 60 days"
                 value={segmentDesc}
                 onChange={(e) => setSegmentDesc(e.target.value)}
-                className="w-full h-10 px-3 bg-white border border-zinc-200/80 rounded-xl focus:outline-none"
+                className="input h-10"
               />
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 pt-2">
+            {/* Live Reach Preview Badging */}
+            <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
+              <Users className="w-4 h-4" style={{ color: "var(--text-quaternary)" }} />
+              <span>Reach estimate:</span>
+              <span className="badge badge-info font-bold">
+                {loadingReach ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : reachData ? (
+                  `${reachData.reach.toLocaleString()} Shoppers`
+                ) : (
+                  "0 Shoppers"
+                )}
+              </span>
+            </div>
+
             <button
               onClick={() => createMutation.mutate()}
               disabled={createMutation.isPending || !segmentName.trim() || rules.length === 0}
-              className="h-10 px-5 bg-zinc-950 text-white hover:bg-zinc-850 disabled:opacity-50 rounded-xl font-semibold inline-flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+              className="btn-primary h-10 px-5 inline-flex items-center gap-1.5"
             >
               {createMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Save Segment</span>
@@ -416,8 +512,16 @@ export default function SegmentBuilder() {
           </div>
 
           {createMutation.isError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2 font-medium">
-              <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+            <div 
+              className="p-3 border flex items-center gap-2 text-xs font-medium"
+              style={{
+                backgroundColor: "var(--danger-subtle)",
+                color: "var(--danger)",
+                borderColor: "var(--danger-subtle)",
+                borderRadius: "var(--radius-md)"
+              }}
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{createMutation.error.message}</span>
             </div>
           )}

@@ -61,7 +61,7 @@ async function main() {
   const customersToCreate = [];
   const ordersToCreate = [];
 
-  for (let i = 0; i < 1000; i++) {
+  for (let i = 0; i < 15; i++) {
     const customerId = crypto.randomUUID();
     const firstName = getRandomElement(FIRST_NAMES);
     const lastName = getRandomElement(LAST_NAMES);
@@ -81,9 +81,9 @@ async function main() {
 
     // Cohorts
     let cohort = "average";
-    if (i < 100) cohort = "high_spender";
-    else if (i < 300) cohort = "dormant";
-    else if (i < 500) cohort = "loyal";
+    if (i < 2) cohort = "high_spender";
+    else if (i < 6) cohort = "dormant";
+    else if (i < 9) cohort = "loyal";
 
     let orderCount = 0;
     let purchaseRangeMinDays = 1;

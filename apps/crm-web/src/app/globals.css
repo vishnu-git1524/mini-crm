@@ -1,77 +1,387 @@
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────────
+   DESIGN SYSTEM TOKENS
+   Single source of truth for the entire application.
+   ────────────────────────────────────────────────── */
+
 :root {
-  --background: #fafafa;
-  --foreground: #09090b;
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  --border: #e4e4e7;
-  --primary: #18181b;
-  --primary-foreground: #ffffff;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  
-  --font-sans: var(--font-plus-jakarta), var(--font-inter), -apple-system, sans-serif;
+  /* Surfaces */
+  --bg-primary: #ffffff;
+  --bg-secondary: #faf9f5;
+  --bg-tertiary: #f3ede4;
+  --bg-elevated: #ffffff;
+  --bg-inset: #eae4da;
+
+  /* Borders */
+  --border-default: #ebdcd0;
+  --border-subtle: #f2efe9;
+  --border-strong: #d9c8bb;
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-quaternary: #94a3b8;
+  --text-inverted: #ffffff;
+
+  /* Accent */
+  --accent: #0f766e;
+  --accent-hover: #0d9488;
+  --accent-subtle: #f0fdfa;
+  --accent-muted: #99f6e4;
+
+  /* Semantic */
+  --success: #15803d;
+  --success-subtle: #f0fdf4;
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --danger: #be123c;
+  --danger-subtle: #fff1f2;
+  --info: #0369a1;
+  --info-subtle: #f0f9ff;
+
+  /* Elevations */
+  --shadow-xs: 0 1px 2px 0 rgba(27, 25, 23, 0.02);
+  --shadow-sm: 0 2px 4px 0 rgba(27, 25, 23, 0.03), 0 1px 2px -1px rgba(27, 25, 23, 0.02);
+  --shadow-md: 0 6px 12px -2px rgba(27, 25, 23, 0.04), 0 3px 6px -3px rgba(27, 25, 23, 0.03);
+  --shadow-lg: 0 16px 24px -4px rgba(27, 25, 23, 0.05), 0 8px 12px -6px rgba(27, 25, 23, 0.03);
+  --shadow-focus: 0 0 0 2px rgba(15, 118, 110, 0.15);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Font */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+
+/* ──────────────────────────────────────────────────
+   BASE RESETS
+   ────────────────────────────────────────────────── */
 
 body {
-  background-color: var(--background) !important;
-  color: var(--foreground) !important;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.011em;
 }
 
-/* Custom premium scrollbar */
+/* ──────────────────────────────────────────────────
+   SCROLLBAR
+   ────────────────────────────────────────────────── */
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e4e4e7;
-  border-radius: 9999px;
+  background: var(--border-default);
+  border-radius: var(--radius-full);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4d4d8;
+  background: var(--border-strong);
 }
 
-/* Global component light theme rules */
+/* ──────────────────────────────────────────────────
+   FORM ELEMENTS
+   ────────────────────────────────────────────────── */
 
-/* Card hover animation */
-.hover-card-trigger {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hover-card-trigger:hover {
-  transform: translateY(-2px);
-  border-color: #d4d4d8 !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
-}
-
-/* Input elements styling */
 input, select, textarea {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 input:focus, select:focus, textarea:focus {
-  border-color: #18181b !important;
-  outline: none !important;
-  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.05) !important;
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
-/* Custom classes for sidebar and layouts to guarantee modern look */
-.sidebar-link-active {
-  background-color: #f4f4f5 !important;
-  color: #18181b !important;
-  border-left: 2px solid #18181b !important;
+/* ──────────────────────────────────────────────────
+   KEYFRAME ANIMATIONS
+   ────────────────────────────────────────────────── */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.sidebar-link-inactive {
-  color: #71717a !important;
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.sidebar-link-inactive:hover {
-  background-color: #f4f4f5/50 !important;
-  color: #18181b !important;
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
+
+@keyframes pulseSubtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ──────────────────────────────────────────────────
+   UTILITY CLASSES
+   ────────────────────────────────────────────────── */
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out both;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out both;
+}
+
+.animate-pulse-subtle {
+  animation: pulseSubtle 2s ease-in-out infinite;
+}
+
+/* Interactive card hover */
+.card-interactive {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+/* Sidebar navigation active state */
+.nav-active {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nav-item {
+  transition: all 0.15s ease;
+}
+.nav-item:hover {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* Stat strip (horizontal metric row) */
+.stat-strip {
+  display: flex;
+  align-items: stretch;
+}
+.stat-strip > * {
+  flex: 1;
+  padding: 16px 20px;
+}
+.stat-strip > * + * {
+  border-left: 1px solid var(--border-subtle);
+}
+
+/* Badge variants */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+.badge-success {
+  background-color: var(--success-subtle);
+  color: var(--success);
+}
+.badge-danger {
+  background-color: var(--danger-subtle);
+  color: var(--danger);
+}
+.badge-warning {
+  background-color: var(--warning-subtle);
+  color: var(--warning);
+}
+.badge-info {
+  background-color: var(--info-subtle);
+  color: var(--info);
+}
+.badge-neutral {
+  background-color: var(--bg-tertiary);
+  color: var(--text-tertiary);
+}
+
+/* Table utility styles */
+.table-header {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-quaternary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.table-row {
+  transition: background-color 0.1s ease;
+}
+.table-row:hover {
+  background-color: var(--bg-secondary);
+}
+
+/* Button variants */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  background-color: var(--text-primary);
+  color: var(--text-inverted);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  border: none;
+}
+.btn-primary:hover {
+  background-color: var(--text-secondary);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-strong);
+}
+
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  background-color: var(--accent);
+  color: var(--text-inverted);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  border: none;
+}
+.btn-accent:hover {
+  background-color: var(--accent-hover);
+}
+.btn-accent:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  background-color: transparent;
+  color: var(--text-tertiary);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  border: none;
+}
+.btn-ghost:hover {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* Input styling */
+.input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input::placeholder {
+  color: var(--text-quaternary);
+}
+.input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Selection highlight */
+::selection {
+  background-color: var(--accent-subtle);
+  color: var(--accent);
+}
+
+/* ──────────────────────────────────────────────────
+   BORDER AND DIVIDER OVERRIDES
+   ────────────────────────────────────────────────── */
+
+/* Default border color for all element borders */
+*, ::before, ::after {
+  border-color: var(--border-default);
+}
+
+/* Reset horizontal rules to use subtle border token */
+hr {
+  border: 0;
+  border-top: 1px solid var(--border-subtle) !important;
+  opacity: 1;
+}
+
+/* Ensure all Tailwind divide utilities use the subtle border token */
+.divide-y > * + * {
+  border-top-color: var(--border-subtle) !important;
+}
+.divide-x > * + * {
+  border-left-color: var(--border-subtle) !important;
+}
+
+/* Ensure table elements use the subtle border token */
+table, th, td, tr {
+  border-color: var(--border-subtle);
+}
+

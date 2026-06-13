@@ -40,7 +40,7 @@ interface DashboardChartsProps {
   channelShare: ChannelShareData[];
 }
 
-const COLORS = ["#8b5cf6", "#3b82f6", "#10b981", "#f59e0b"]; // Violet, Blue, Emerald, Amber
+const COLORS = ["#6366f1", "#3b82f6", "#10b981", "#f59e0b"]; // Indigo, Blue, Emerald, Amber
 
 export default function DashboardCharts({
   revenueTrend,
@@ -54,7 +54,16 @@ export default function DashboardCharts({
   }, []);
 
   if (!mounted) {
-    return <div className="h-[300px] w-full bg-zinc-50 rounded-2xl border border-zinc-200/60 animate-pulse" />;
+    return (
+      <div 
+        className="h-[300px] w-full animate-pulse" 
+        style={{ 
+          backgroundColor: "var(--bg-primary)", 
+          border: "1px solid var(--border-default)", 
+          borderRadius: "var(--radius-lg)" 
+        }} 
+      />
+    );
   }
 
   const formatCurrency = (value: number) => {
@@ -70,42 +79,73 @@ export default function DashboardCharts({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Revenue Trend Area Chart */}
-      <div className="lg:col-span-2 p-5 bg-white border border-zinc-200/60 rounded-2xl shadow-sm">
+      <div 
+        className="lg:col-span-2 p-5 shadow-xs"
+        style={{ 
+          backgroundColor: "var(--bg-primary)", 
+          border: "1px solid var(--border-default)", 
+          borderRadius: "var(--radius-lg)" 
+        }}
+      >
         <div className="mb-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Revenue Trend</h3>
-          <span className="text-lg font-bold text-zinc-800">Monthly Store Performance</span>
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
+            Revenue Trend
+          </h3>
+          <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+            Monthly Store Performance
+          </span>
         </div>
         <div className="h-[260px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={revenueTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.15}/>
-                  <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.0}/>
+                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.15}/>
+                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-              <XAxis dataKey="date" stroke="#94A3B8" fontSize={10} tickLine={false} />
-              <YAxis stroke="#94A3B8" fontSize={10} tickLine={false} tickFormatter={formatCurrency} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
+              <XAxis dataKey="date" stroke="var(--text-quaternary)" fontSize={10} tickLine={false} />
+              <YAxis stroke="var(--text-quaternary)" fontSize={10} tickLine={false} tickFormatter={formatCurrency} />
               <Tooltip
                 formatter={(value: any) => [`₹${Number(value).toLocaleString()}`, "Revenue"]}
-                contentStyle={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: "12px", fontSize: "11px", color: "#1E293B", boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)" }}
+                contentStyle={{ 
+                  backgroundColor: "var(--bg-primary)", 
+                  border: "1px solid var(--border-default)", 
+                  borderRadius: "var(--radius-lg)", 
+                  fontSize: "11px", 
+                  color: "var(--text-primary)", 
+                  boxShadow: "var(--shadow-md)" 
+                }}
               />
-              <Area type="monotone" dataKey="amount" stroke="#8b5cf6" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" />
+              <Area type="monotone" dataKey="amount" stroke="#6366f1" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Channel Share Pie Chart */}
-      <div className="p-5 bg-white border border-zinc-200/60 rounded-2xl flex flex-col justify-between shadow-sm">
+      <div 
+        className="p-5 shadow-xs flex flex-col justify-between"
+        style={{ 
+          backgroundColor: "var(--bg-primary)", 
+          border: "1px solid var(--border-default)", 
+          borderRadius: "var(--radius-lg)" 
+        }}
+      >
         <div className="mb-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Channel Mix</h3>
-          <span className="text-lg font-bold text-zinc-800">Outreach Distribution</span>
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
+            Channel Mix
+          </h3>
+          <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+            Outreach Distribution
+          </span>
         </div>
         <div className="h-[180px] w-full flex items-center justify-center">
           {channelShare.length === 0 ? (
-            <span className="text-xs text-zinc-400 font-medium">No campaigns launched</span>
+            <span className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>
+              No campaigns launched
+            </span>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -124,7 +164,14 @@ export default function DashboardCharts({
                 </Pie>
                 <Tooltip
                   formatter={(value) => [`${value} campaigns`, "Volume"]}
-                  contentStyle={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: "12px", fontSize: "11px", color: "#1E293B", boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)" }}
+                  contentStyle={{ 
+                    backgroundColor: "var(--bg-primary)", 
+                    border: "1px solid var(--border-default)", 
+                    borderRadius: "var(--radius-lg)", 
+                    fontSize: "11px", 
+                    color: "var(--text-primary)", 
+                    boxShadow: "var(--shadow-md)" 
+                  }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -133,8 +180,8 @@ export default function DashboardCharts({
         <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
           {channelShare.map((entry, index) => (
             <div key={entry.name} className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-              <span className="text-zinc-500 font-semibold">{entry.name}</span>
+              <span className="w-2.5 h-2.5 rounded-full animate-pulse-subtle" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+              <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>{entry.name}</span>
             </div>
           ))}
         </div>
@@ -142,21 +189,50 @@ export default function DashboardCharts({
 
       {/* Campaign Conversion Bar Chart */}
       {campaignPerformance.length > 0 && (
-        <div className="lg:col-span-3 p-5 bg-white border border-zinc-200/60 rounded-2xl shadow-sm">
+        <div 
+          className="lg:col-span-3 p-5 shadow-xs"
+          style={{ 
+            backgroundColor: "var(--bg-primary)", 
+            border: "1px solid var(--border-default)", 
+            borderRadius: "var(--radius-lg)" 
+          }}
+        >
           <div className="mb-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Campaign Funnel</h3>
-            <span className="text-lg font-bold text-zinc-800">Conversion Performance Comparison</span>
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
+              Campaign Funnel
+            </h3>
+            <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+              Conversion Performance Comparison
+            </span>
           </div>
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={campaignPerformance} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                <XAxis dataKey="name" stroke="#94A3B8" fontSize={10} tickLine={false} />
-                <YAxis stroke="#94A3B8" fontSize={10} tickLine={false} />
-                <Tooltip contentStyle={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: "12px", fontSize: "11px", color: "#1E293B", boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)" }} />
-                <Legend verticalAlign="top" height={36} iconSize={8} iconType="circle" wrapperStyle={{ fontSize: "11px", color: "#64748B" }} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
+                <XAxis dataKey="name" stroke="var(--text-quaternary)" fontSize={10} tickLine={false} />
+                <YAxis stroke="var(--text-quaternary)" fontSize={10} tickLine={false} />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: "var(--bg-primary)", 
+                    border: "1px solid var(--border-default)", 
+                    borderRadius: "var(--radius-lg)", 
+                    fontSize: "11px", 
+                    color: "var(--text-primary)", 
+                    boxShadow: "var(--shadow-md)" 
+                  }} 
+                />
+                <Legend 
+                  verticalAlign="top" 
+                  height={36} 
+                  iconSize={8} 
+                  iconType="circle" 
+                  wrapperStyle={{ 
+                    fontSize: "11px", 
+                    color: "var(--text-tertiary)" 
+                  }} 
+                />
                 <Bar dataKey="sent" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Sent" />
-                <Bar dataKey="opened" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="Opened" />
+                <Bar dataKey="opened" fill="#6366f1" radius={[4, 4, 0, 0]} name="Opened" />
                 <Bar dataKey="converted" fill="#10b981" radius={[4, 4, 0, 0]} name="Converted" />
               </BarChart>
             </ResponsiveContainer>

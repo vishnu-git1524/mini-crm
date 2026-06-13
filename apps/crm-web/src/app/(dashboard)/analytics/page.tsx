@@ -4,11 +4,13 @@ import { OrderService } from "@/features/orders/order.service";
 import { CampaignService } from "@/features/campaigns/campaign.service";
 import DashboardCharts from "../dashboard/DashboardCharts";
 import AiInsightsPanel from "./AiInsightsPanel";
-import { BarChart3, TrendingUp, Send, CheckCircle, ShoppingBag, Layers } from "lucide-react";
+import { Send, CheckCircle, ShoppingBag, Layers, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
 const orderService = new OrderService();
 const campaignService = new CampaignService();
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Analytics | Mini CRM",
@@ -147,69 +149,78 @@ export default async function AnalyticsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-[#0A0A0A]">Analytics</h1>
-        <p className="text-sm text-[#4B5563]">
+        <h1 className="text-xl font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>Analytics</h1>
+        <p className="text-[13px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
           Analyze campaign conversion funnels, regional store sales impact, and outreach efficiency.
         </p>
       </div>
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {/* Total Campaigns */}
-        <div className="p-4 bg-white border border-[#E5E7EB] rounded-xl flex flex-col justify-between h-[90px] shadow-sm">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#9CA3AF] flex items-center gap-1">
-            <Layers className="w-3 h-3 text-[#4B5563]" />
-            <span>Campaigns</span>
-          </span>
-          <div className="text-lg font-semibold text-[#0A0A0A]">{totalCampaigns}</div>
-        </div>
+      {/* KPI Cards (Stat Strip) */}
+      <div 
+        className="border shadow-xs overflow-hidden animate-fade-in"
+        style={{ 
+          backgroundColor: "var(--bg-primary)", 
+          borderColor: "var(--border-default)", 
+          borderRadius: "var(--radius-lg)" 
+        }}
+      >
+        <div className="stat-strip divide-x divide-zinc-100 flex flex-col md:flex-row" style={{ borderColor: "var(--border-subtle)" }}>
+          {/* Campaigns */}
+          <div className="p-4 flex-1 flex flex-col justify-between" style={{ borderLeft: "none" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider mb-1 flex items-center gap-1" style={{ color: "var(--text-quaternary)" }}>
+              <Layers className="w-3 h-3 text-zinc-400" />
+              <span>Campaigns</span>
+            </span>
+            <div className="text-lg font-semibold animate-fade-in" style={{ color: "var(--text-primary)" }}>{totalCampaigns}</div>
+          </div>
 
-        {/* Sent Messages */}
-        <div className="p-4 bg-white border border-[#E5E7EB] rounded-xl flex flex-col justify-between h-[90px] shadow-sm">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#9CA3AF] flex items-center gap-1">
-            <Send className="w-3 h-3 text-[#4B5563]" />
-            <span>Outreach Sent</span>
-          </span>
-          <div className="text-lg font-semibold text-[#0A0A0A]">{sentTotal.toLocaleString()}</div>
-        </div>
+          {/* Outreach Sent */}
+          <div className="p-4 flex-1 flex flex-col justify-between" style={{ borderLeft: "1px solid var(--border-subtle)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider mb-1 flex items-center gap-1" style={{ color: "var(--text-quaternary)" }}>
+              <Send className="w-3 h-3 text-zinc-400" />
+              <span>Outreach Sent</span>
+            </span>
+            <div className="text-lg font-semibold animate-fade-in" style={{ color: "var(--text-primary)" }}>{sentTotal.toLocaleString()}</div>
+          </div>
 
-        {/* Delivery Rate */}
-        <div className="p-4 bg-white border border-[#E5E7EB] rounded-xl flex flex-col justify-between h-[90px] shadow-sm">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#9CA3AF] flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-emerald-500" />
-            <span>Delivery Rate</span>
-          </span>
-          <div className="text-lg font-semibold text-[#0A0A0A]">{deliveryRate.toFixed(1)}%</div>
-        </div>
+          {/* Delivery Rate */}
+          <div className="p-4 flex-1 flex flex-col justify-between" style={{ borderLeft: "1px solid var(--border-subtle)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider mb-1 flex items-center gap-1" style={{ color: "var(--text-quaternary)" }}>
+              <CheckCircle className="w-3 h-3 text-emerald-500" />
+              <span>Delivery Rate</span>
+            </span>
+            <div className="text-lg font-semibold animate-fade-in" style={{ color: "var(--text-primary)" }}>{deliveryRate.toFixed(1)}%</div>
+          </div>
 
-        {/* Open Rate */}
-        <div className="p-4 bg-white border border-[#E5E7EB] rounded-xl flex flex-col justify-between h-[90px] shadow-sm">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#9CA3AF] flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-blue-500" />
-            <span>Open Rate</span>
-          </span>
-          <div className="text-lg font-semibold text-[#0A0A0A]">{openRate.toFixed(1)}%</div>
-        </div>
+          {/* Open Rate */}
+          <div className="p-4 flex-1 flex flex-col justify-between" style={{ borderLeft: "1px solid var(--border-subtle)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider mb-1 flex items-center gap-1" style={{ color: "var(--text-quaternary)" }}>
+              <CheckCircle className="w-3 h-3 text-blue-500" />
+              <span>Open Rate</span>
+            </span>
+            <div className="text-lg font-semibold animate-fade-in" style={{ color: "var(--text-primary)" }}>{openRate.toFixed(1)}%</div>
+          </div>
 
-        {/* Conversion Rate */}
-        <div className="p-4 bg-white border border-[#E5E7EB] rounded-xl flex flex-col justify-between h-[90px] shadow-sm">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#9CA3AF] flex items-center gap-1">
-            <ShoppingBag className="w-3 h-3 text-amber-500" />
-            <span>Conversion</span>
-          </span>
-          <div className="text-lg font-semibold text-[#0A0A0A]">{conversionRate.toFixed(1)}%</div>
-        </div>
+          {/* Conversion Rate */}
+          <div className="p-4 flex-1 flex flex-col justify-between" style={{ borderLeft: "1px solid var(--border-subtle)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider mb-1 flex items-center gap-1" style={{ color: "var(--text-quaternary)" }}>
+              <ShoppingBag className="w-3 h-3 text-amber-500" />
+              <span>Conversion</span>
+            </span>
+            <div className="text-lg font-semibold animate-fade-in" style={{ color: "var(--text-primary)" }}>{conversionRate.toFixed(1)}%</div>
+          </div>
 
-        {/* Influence Revenue */}
-        <div className="p-4 bg-white border border-[#E5E7EB] rounded-xl flex flex-col justify-between h-[90px] shadow-sm">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#9CA3AF] flex items-center gap-1">
-            <TrendingUp className="w-3 h-3 text-emerald-500" />
-            <span>Influenced Rev</span>
-          </span>
-          <div className="text-lg font-semibold text-emerald-600">{formatCurrency(totalRevenueInfluenced)}</div>
+          {/* Influenced Revenue */}
+          <div className="p-4 flex-1 flex flex-col justify-between" style={{ borderLeft: "1px solid var(--border-subtle)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider mb-1 flex items-center gap-1" style={{ color: "var(--text-quaternary)" }}>
+              <TrendingUp className="w-3 h-3 text-emerald-500" />
+              <span>Influenced Rev</span>
+            </span>
+            <div className="text-lg font-semibold text-emerald-600 animate-fade-in">{formatCurrency(totalRevenueInfluenced)}</div>
+          </div>
         </div>
       </div>
 
@@ -223,28 +234,41 @@ export default async function AnalyticsPage() {
       {/* Campaign Details Table and AI Insights Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Campaign Metrics list (2/3) */}
-        <div className="lg:col-span-2 space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+        <div className="lg:col-span-2 space-y-3 animate-fade-in">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-quaternary)" }}>
             Campaign Performance Benchmarks
           </h3>
 
-          <div className="border border-[#E5E7EB] rounded-xl overflow-hidden bg-white shadow-sm">
+          <div 
+            className="border overflow-hidden shadow-xs"
+            style={{ 
+              backgroundColor: "var(--bg-primary)", 
+              borderColor: "var(--border-default)", 
+              borderRadius: "var(--radius-lg)" 
+            }}
+          >
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F8F9FA] text-[10px] uppercase tracking-wider text-[#9CA3AF] font-semibold">
-                  <th className="px-4 py-3">Campaign</th>
-                  <th className="px-4 py-3">Channel</th>
-                  <th className="px-4 py-3 text-right">Sent</th>
-                  <th className="px-4 py-3 text-right">Delivered</th>
-                  <th className="px-4 py-3 text-right">Opened</th>
-                  <th className="px-4 py-3 text-right">Conversion</th>
-                  <th className="px-4 py-3 text-right">Influenced Rev</th>
+                <tr className="table-header select-none">
+                  <th className="px-4 py-3 font-semibold uppercase tracking-wider text-[11px]" style={{ color: "var(--text-quaternary)" }}>Campaign</th>
+                  <th className="px-4 py-3 font-semibold uppercase tracking-wider text-[11px]" style={{ color: "var(--text-quaternary)" }}>Channel</th>
+                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider text-[11px]" style={{ color: "var(--text-quaternary)" }}>Sent</th>
+                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider text-[11px]" style={{ color: "var(--text-quaternary)" }}>Delivered</th>
+                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider text-[11px]" style={{ color: "var(--text-quaternary)" }}>Opened</th>
+                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider text-[11px]" style={{ color: "var(--text-quaternary)" }}>Conversion</th>
+                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider text-[11px]" style={{ color: "var(--text-quaternary)" }}>Influenced Rev</th>
                 </tr>
               </thead>
-              <tbody className="text-xs text-[#0A0A0A] divide-y divide-[#E5E7EB]">
+              <tbody 
+                className="text-xs divide-y"
+                style={{ 
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-primary)"
+                }}
+              >
                 {campaignsWithMetrics.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-[#9CA3AF]">
+                    <td colSpan={7} className="px-4 py-12 text-center" style={{ color: "var(--text-tertiary)" }}>
                       No campaigns created yet.
                     </td>
                   </tr>
@@ -252,22 +276,22 @@ export default async function AnalyticsPage() {
                   campaignsWithMetrics.map((c) => {
                     const met = c.metrics;
                     return (
-                      <tr key={c.id} className="hover:bg-[#F8F9FA]/50 transition-colors">
-                        <td className="px-4 py-3 font-medium text-[#111827]">
-                          <Link href={`/campaigns/${c.id}`} className="hover:underline">
+                      <tr key={c.id} className="table-row">
+                        <td className="px-4 py-3 font-medium">
+                          <Link href={`/campaigns/${c.id}`} className="hover:underline" style={{ color: "var(--text-primary)" }}>
                             {c.name}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-[#4B5563]">
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F3F4F6] text-[#4B5563]">
+                        <td className="px-4 py-3">
+                          <span className="badge badge-neutral">
                             {c.channel}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right text-[#4B5563]">{met.sent}</td>
-                        <td className="px-4 py-3 text-right text-[#4B5563]">{met.delivered}</td>
-                        <td className="px-4 py-3 text-right text-[#4B5563]">{met.openRate.toFixed(1)}%</td>
-                        <td className="px-4 py-3 text-right text-[#4B5563]">{met.conversionRate.toFixed(1)}%</td>
-                        <td className="px-4 py-3 text-right font-medium text-[#111827]">
+                        <td className="px-4 py-3 text-right" style={{ color: "var(--text-secondary)" }}>{met.sent}</td>
+                        <td className="px-4 py-3 text-right" style={{ color: "var(--text-secondary)" }}>{met.delivered}</td>
+                        <td className="px-4 py-3 text-right" style={{ color: "var(--text-secondary)" }}>{met.openRate.toFixed(1)}%</td>
+                        <td className="px-4 py-3 text-right" style={{ color: "var(--text-secondary)" }}>{met.conversionRate.toFixed(1)}%</td>
+                        <td className="px-4 py-3 text-right font-medium" style={{ color: "var(--text-primary)" }}>
                           {formatCurrency(met.revenueInfluenced)}
                         </td>
                       </tr>
