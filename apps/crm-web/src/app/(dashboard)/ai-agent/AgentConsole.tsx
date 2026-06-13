@@ -68,11 +68,44 @@ export default function AgentConsole() {
     setInputVal("");
   };
 
+  const renderInputForm = (isFloating: boolean) => (
+    <form 
+      onSubmit={handleFormSubmit}
+      className={`flex gap-2 p-1.5 bg-white border border-zinc-200 focus-within:border-teal-600 rounded-full shadow-xs transition-colors ${
+        isFloating ? "animate-slide-up" : ""
+      }`}
+      style={{ outline: "none" }}
+    >
+      <input
+        type="text"
+        placeholder="Ask the strategist agent..."
+        value={inputVal}
+        onChange={(e) => setInputVal(e.target.value)}
+        disabled={isLoading}
+        className="flex-1 h-9 px-4 text-xs bg-transparent border-none focus:outline-none focus:ring-0 focus:box-shadow-none"
+        style={{ outline: "none", boxShadow: "none" }}
+      />
+      <button
+        type="submit"
+        disabled={isLoading || !inputVal.trim()}
+        className="h-9 w-9 rounded-full shrink-0 flex items-center justify-center p-0 cursor-pointer bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+      >
+        {isLoading ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <Send className="w-3.5 h-3.5" />
+        )}
+      </button>
+    </form>
+  );
+
   const scrollRef = useRef<HTMLDivElement>(null);
   
   // Auto-scroll conversation
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (processedMessages.length > 0) {
+      scrollRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [processedMessages]);
 
   // Extract pipeline execution states from toolInvocations in real-time
@@ -135,16 +168,23 @@ export default function AgentConsole() {
         {/* Messages Feed */}
         <div className="space-y-6 flex-1">
           {processedMessages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-              <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-                How can I help you shape your strategy?
-              </h3>
-              <p className="text-xs max-w-md font-medium" style={{ color: "var(--text-tertiary)" }}>
-                Ask the assistant to construct segments, draft SMS or email campaigns, or compile conversion analytics from your database.
-              </p>
+            <div className="flex flex-col items-center justify-center min-h-[55vh] text-center space-y-6">
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+                  How can I help you shape your strategy?
+                </h3>
+                <p className="text-xs max-w-md font-medium" style={{ color: "var(--text-tertiary)" }}>
+                  Ask the assistant to construct segments, draft SMS or email campaigns, or compile conversion analytics from your database.
+                </p>
+              </div>
 
-              <div className="w-full max-w-lg pt-6">
-                <span className="text-[10px] uppercase font-bold tracking-wider block mb-2 text-center" style={{ color: "var(--text-quaternary)" }}>
+              {/* Center-aligned input form */}
+              <div className="w-full max-w-2xl">
+                {renderInputForm(false)}
+              </div>
+
+              <div className="w-full max-w-xl">
+                <span className="text-[10px] uppercase font-bold tracking-wider block mb-3 text-center" style={{ color: "var(--text-quaternary)" }}>
                   Suggested tasks
                 </span>
                 <div className="flex flex-wrap gap-2 justify-center">
@@ -329,34 +369,11 @@ export default function AgentConsole() {
         </div>
 
         {/* Input Bar inside Chat Column */}
-        <div className="sticky bottom-0 w-full z-40 bg-gradient-to-t from-[var(--bg-secondary)] via-[var(--bg-secondary)] to-transparent pt-6 pb-6">
-          <form 
-            onSubmit={handleFormSubmit}
-            className="flex gap-2 p-1.5 bg-white border border-zinc-200 focus-within:border-teal-600 rounded-full shadow-xs transition-colors"
-            style={{ outline: "none" }}
-          >
-            <input
-              type="text"
-              placeholder="Ask the strategist agent..."
-              value={inputVal}
-              onChange={(e) => setInputVal(e.target.value)}
-              disabled={isLoading}
-              className="flex-1 h-9 px-4 text-xs bg-transparent border-none focus:outline-none focus:ring-0 focus:box-shadow-none"
-              style={{ outline: "none", boxShadow: "none" }}
-            />
-            <button
-              type="submit"
-              disabled={isLoading || !inputVal.trim()}
-              className="h-9 w-9 rounded-full shrink-0 flex items-center justify-center p-0 cursor-pointer bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {isLoading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Send className="w-3.5 h-3.5" />
-              )}
-            </button>
-          </form>
-        </div>
+        {processedMessages.length > 0 && (
+          <div className="sticky bottom-0 w-full z-40 bg-gradient-to-t from-[var(--bg-secondary)] via-[var(--bg-secondary)] to-transparent pt-6 pb-6">
+            {renderInputForm(true)}
+          </div>
+        )}
     </div>
   );
 }
